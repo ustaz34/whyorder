@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Neden bu sıra?</title>
+<meta name="claude:search" content="Paste any ordered list and the page works out the rule it was sorted by, then marks the rows that do not belong where they are. White page with a teal line chart joining the shown order to the rule's order. Also known as: ranking reverse engineering, hidden sort finder, whyorder. Turkish and English.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e9efef);--soft:light-dark(#56616a,#a3b1b4);--rule:light-dark(#cfd6d8,#2c3a3e);--teal:light-dark(#0b5d63,#6cc5c9);--field:light-dark(#0b5d63,#0f3f44);--hot:light-dark(#c2370a,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:26px}p{margin:0;max-width:66ch}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+button,select,textarea,label.file{font:inherit;color:inherit}
+:focus-visible,label.file:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--field);color:#fff}
+.top{display:flex;gap:16px;justify-content:space-between;align-items:start}
+h1{font-size:clamp(32px,5vw,50px)}header p{margin-top:12px;color:#dcecec}
+#lang{flex:none;min-height:44px;background:transparent;color:#fff;border:1px solid #ffffff80;border-radius:4px;padding:0 8px}#lang option{color:#14161a;background:#fff}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+#tabs button{min-height:44px;padding:0 16px;border:1px solid #ffffff80;border-radius:4px;background:transparent;color:#fff;cursor:pointer}
+#tabs button[aria-pressed=true]{background:#fff;color:#0b5d63;border-color:#fff}
+</style>
+<header class="band"><div class="in">
+<div class="top"><h1 data-t="title">Bu liste neden bu sırada?</h1><select id="lang" aria-label="Dil / Language"><option value="tr">Türkçe</option><option value="en">English</option></select></div>
+<p data-t="lead">Sıralı bir listeyi tablosuyla yapıştır. Sayfa hangi kurala göre dizildiğini bulur ve o kurala uymayan satırları işaretler.</p>
+<div id="tabs"></div></div></header>
+<style>
+#rule{font:400 clamp(22px,3vw,32px)/1.25 "Libre Caslon Text",Georgia,serif;overflow-wrap:anywhere;margin:4px 0 10px;max-width:none}
+.k{color:var(--soft)}#odds,#also{margin-top:6px;color:var(--soft)}#also:empty{display:none}
+#main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px clamp(24px,4vw,56px);margin-top:28px}
+.heads,#chart li{display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,20vw,220px) minmax(0,1fr);height:30px;align-items:center}
+.heads{height:auto;border-bottom:1px solid var(--ink);padding-bottom:6px;font-weight:600;gap:0}.heads :last-child{grid-column:3}
+#chart{position:relative}#chart ol{list-style:none;margin:0;padding:6px 0}#chart svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#chart span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}#chart b{display:inline-block;width:2.1em;font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+#chart .r{grid-column:3}#chart .out,#chart .out b{color:var(--hot);font-weight:600}#chart .maybe{color:var(--hot)}
+#side ul{list-style:none;margin:12px 0 0;padding:0}#side li{border-top:1px solid var(--rule);padding:10px 0}#side li strong{display:block;overflow-wrap:anywhere}
+#cause{border-top:2px solid var(--hot);padding-top:12px;margin-top:8px;font-weight:600}#cause:empty{display:none}
+@media(max-width:760px){#main{grid-template-columns:minmax(0,1fr)}#chart span{font-size:13px}}
+</style>
+<main>
+<section class="band"><div class="in" aria-live="polite">
+<p class="k" id="label"></p><p id="rule"></p><p id="odds"></p><p id="also"></p>
+<div id="main"><div><div class="heads"><span data-t="shown">Gösterilen sıra</span><span data-t="byrule">Kurala göre</span></div><div id="chart"><ol></ol><svg aria-hidden="true"></svg></div></div>
+<div id="side"><h2 id="sideh"></h2><ul></ul><p id="cause"></p></div></div>
+</div></section>
+<style>
+#paste{border-top:1px solid var(--rule)}#paste .in{display:grid;gap:14px}
+#text{width:100%;min-height:260px;padding:14px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);font:16px/1.5 ui-monospace,Menlo,monospace;white-space:pre;tab-size:18;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row button,label.file{min-height:44px;padding:9px 18px;border:1px solid var(--teal);border-radius:4px;background:transparent;color:var(--teal);cursor:pointer}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+#cols{color:var(--soft);font-size:15px}
+</style>
+<section class="band" id="paste"><div class="in"><h2 data-t="yours">Kendi listen</h2>
+<p data-t="how">Excel, Sheets ya da CSV’den kopyala; ilk satır sütun adları olsun. Satırların sırasını değiştirme. Liste tarayıcından çıkmaz.</p>
+<textarea id="text" spellcheck="false" aria-label="Liste / List"></textarea>
+<div class="row"><label class="file"><span data-t="file">CSV dosyası aç</span><input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label><button id="clear" data-t="clear">Temizle</button><button id="undo" data-t="undo" hidden>Geri al</button></div>
+<p id="cols"></p></div></section>
+<style>
+#why{background:var(--field);color:#fff}#why .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(24px,4vw,56px)}#why h2{font-size:22px;margin-bottom:8px}#why p{color:#dcecec}
+@media(max-width:760px){#why .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="why"><div class="in">
+<div><h2 data-t="w1">Neleri dener</h2><p data-t="w1t">Tek sütun, eşitlik bozan ikinci ve üçüncü sütun, iki sütunun toplamı, farkı, çarpımı, oranı, ağırlıklı karışımı ve az oylu puanı aşağı çeken ortalamalar.</p></div>
+<div><h2 data-t="w2">Uydurmamayı nasıl başarır</h2><p data-t="w2t">Kural, listeyi ezberlemekten çok daha kısa bir açıklama değilse kabul edilmez. Rastgele dizilmiş bir listede kural görme olasılığı en çok yüzde birdir.</p></div>
+<div><h2 data-t="w3">Neyi kanıtlamaz</h2><p data-t="w3t">Yalnızca tablodaki sütunları görür. İşaretli satır hile demek değildir; tabloda olmayan bir bilgi onu oraya taşımış olabilir.</p></div>
+</div></section></main>
+<script src="whyorder.js"></script><script src="examples/examples.js"></script>
+<script>{
+const $=i=>document.getElementById(i),W=whyorder,q=document.querySelector.bind(document);
+const T={tr:{tabs:{market:'Pazaryeri: “önerilen”',league:'Puan durumu',creators:'İçerik üreticileri',random:'Kuralsız liste'},made:'Örnekler uydurma verilerdir.',
+found:'Bulunan kural',several:'Birden çok kural uyuyor; en olası olanı',none:'Sonuç',norule:'Rastlantıdan ayırt edilebilen bir kural yok',empty:'Aşağıya bir liste yapıştır',
+nohelp:'Sıra, tabloda olmayan bir bilgiye göre dizilmiş ya da liste bunu anlamak için çok kısa olabilir.',odds:x=>`Rastgele dizilmiş bir listenin bu kadar iyi uyma olasılığı en çok ${x}.`,alt:'Bu da olabilir: ',same:'Aynı sırayı veren başka anlatım: ',
+span:(a,b)=>` Ağırlık ${a} ile ${b} arasında herhangi bir değer olabilir.`,moved:n=>`${n} satır yerinde değil`,all:'Her satır yerinde',allt:'Liste kurala eksiksiz uyuyor.',up:n=>`Olması gerekenden ${n} sıra yukarıda`,down:n=>`Olması gerekenden ${n} sıra aşağıda`,maybe:' (ya da komşusu kaymış)',
+cause:c=>`Kayan ${c.of} satırın ${c.hit===c.of?'hepsinde':c.hit+' tanesinde'} ${c.column} = ${c.value}.`,type:{number:'sayı',date:'tarih',text:'yazı'},read:'Okunan sütunlar: ',pos:c=>` “${c}” yalnızca sıra numarası olduğu için sayılmadı.`,cut:' Yalnızca ilk 300 satır incelendi.'},
+en:{title:'Why is this list in this order?',lead:'Paste an ordered list with its table. The page finds the rule it was sorted by and marks the rows that break it.',shown:'Order shown',byrule:'By the rule',yours:'Your own list',how:'Copy from Excel, Sheets or a CSV, with column names on the first line. Keep the rows in their order. The list never leaves your browser.',file:'Open a CSV file',clear:'Clear',undo:'Undo',
+w1:'What it tries',w1t:'One column; a second and third column to break ties; the sum, difference, product, ratio or weighted mix of two columns; and averages that hold back ratings with few votes.',w2:'How it avoids making things up',w2t:'A rule is accepted only if it is a far shorter description than memorising the list. On a randomly ordered list, the chance of claiming a rule is at most one percent.',w3:'What it does not prove',w3t:'It sees only the columns in the table. A marked row is not proof of cheating; something outside the table may have put it there.',
+tabs:{market:'Marketplace: “recommended”',league:'League table',creators:'Creators',random:'No rule'},made:'The examples are invented data.',found:'Rule found',several:'Several rules fit; the likeliest is',none:'Result',norule:'No rule that beats coincidence',empty:'Paste a list below',nohelp:'The order may depend on something outside the table, or the list may be too short to tell.',odds:x=>`A randomly ordered list would fit this well with probability at most ${x}.`,alt:'Also possible: ',same:'Another wording that gives the same order: ',
+span:(a,b)=>` Any weight from ${a} to ${b} fits.`,moved:n=>n===1?'1 row is out of place':`${n} rows are out of place`,all:'Every row is in place',allt:'The list follows the rule exactly.',up:n=>`${n} place${n>1?'s':''} higher than it should be`,down:n=>`${n} place${n>1?'s':''} lower than it should be`,maybe:' (or a neighbour moved)',
+cause:c=>`${c.hit===c.of?'All':c.hit+' of the'} ${c.of} moved rows have ${c.column} = ${c.value}.`,type:{number:'number',date:'date',text:'text'},read:'Columns read: ',pos:c=>` “${c}” is only a position number, so it was ignored.`,cut:' Only the first 300 rows were examined.'}};
+document.querySelectorAll('[data-t]').forEach(e=>T.tr[e.dataset.t]=e.textContent);
+let lang='tr',links=[],old=null,timer;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function chance(g,t){const p=Math.floor(g*Math.log10(2)),sup=String(p).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);return p<6?'1 / '+Math.floor(2**g).toLocaleString(lang==='tr'?'tr-TR':'en-US'):'1 / 10'+sup}
+function lines(){const s=q('#chart svg'),b=$('chart').getBoundingClientRect(),li=q('#chart li');s.replaceChildren();if(!li||!links.length)return;
+ const a=li.children[0].getBoundingClientRect(),c=li.children[1].getBoundingClientRect(),x0=a.right-b.left+6,x1=c.left-b.left-6,y=i=>6+i*30+15,m=(x0+x1)/2;
+ for(const l of links){const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x0} ${y(l.from)}C${m} ${y(l.from)} ${m} ${y(l.to)} ${x1} ${y(l.to)}`);p.style.cssText=`fill:none;stroke:var(${l.hot?'--hot':'--teal'});stroke-width:${l.hot?3:1.25};opacity:${l.hot?1:.55}`;s.append(p)}}
+function run(){const t=T[lang],r=W.analyze($('text').value,{lang}),d=x=>W.describe(x,lang),ok=r.verdict!=='none',ol=q('#chart ol'),ul=q('#side ul');
+ const has=$('text').value.trim();$('label').textContent=has?t[r.verdict]:'';$('rule').textContent=!has?t.empty:ok?d(r.best):t.norule;
+ $('odds').textContent=!has?'':ok?t.odds(chance(r.gain,t))+(r.best.family==='weighted'&&r.best.range[1]<1e9?t.span(...r.best.range.map(x=>W.format(x,lang))):''):t.nohelp;
+ $('also').textContent=ok?[...r.alternatives.map(a=>t.alt+d(a)),...r.best.same.filter(a=>a.family!=='weighted').slice(0,2).map(a=>t.same+d(a))].join(' · '):'';
+ ol.replaceChildren();ul.replaceChildren();links=[];$('cause').textContent='';$('sideh').textContent='';
+ $('main').hidden=!has;$('main').style.display=has?'':'none';q('.heads :last-child').style.visibility=ok?'':'hidden';
+ const lab=r.columns.find(c=>c.type==='text'&&c.levels>r.n/2)||r.columns.find(c=>!c.skipped)||r.columns[0];
+ if(has&&lab){const st=i=>ok&&!r.rows[i].kept?(r.rows[i].state==='maybe'?'maybe':'out'):'';
+  const ord=ok?r.rows.map(x=>x.index).sort((a,b)=>r.best.s[b]-r.best.s[a]||a-b):[];
+  for(let i=0;i<r.n;i++){const li=el('li'),mk=(c,p,k)=>{const s=el('span',c+' '+st(k));s.append(el('b','',p+1),lab.cells[k]);s.title=lab.cells[k];return s};li.append(mk('l',i,i));if(ok)li.append(mk('r',i,ord[i]));ol.append(li)}
+  if(ok){ord.forEach((k,to)=>links.push({from:k,to,hot:!!st(k)}));links.sort((a,b)=>a.hot-b.hot);
+   const bad=r.rows.filter(x=>!x.kept);$('sideh').textContent=bad.length?t.moved(bad.length):t.all;if(!bad.length)ul.append(el('li','',t.allt));
+   for(const x of bad){const li=el('li');li.append(el('strong','',`${x.index+1}. ${lab.cells[x.index]}`),(x.shift>0?t.up:t.down)(Math.abs(x.shift))+(x.state==='maybe'?t.maybe:''));ul.append(li)}
+   if(r.cause)$('cause').textContent=t.cause(r.cause)}}
+ $('cols').textContent=has&&r.columns.length?t.read+r.columns.map(c=>`${c.name} (${t.type[c.type]})`).join(', ')+'.'+r.notes.map(n=>t.pos(n.column)).join('')+(r.truncated?t.cut:''):'';
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',EXAMPLES[b.dataset.k]===$('text').value));lines()}
+function words(){const t=T[lang];document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
+ $('tabs').replaceChildren(...Object.keys(EXAMPLES).map(k=>{const b=el('button','',t.tabs[k]);b.dataset.k=k;b.id='ex-'+k;b.title=t.made;b.onclick=()=>set(EXAMPLES[k]);return b}));let m=q('#made');if(!m){m=el('p');m.id='made';m.style.fontSize='14px';$('tabs').after(m)}m.textContent=t.made}
+function set(v){old=$('text').value;$('text').value=v;$('undo').hidden=false;run()}
+$('text').oninput=()=>{clearTimeout(timer);timer=setTimeout(run,350)};
+$('clear').onclick=()=>{set('');$('text').focus()};$('undo').onclick=()=>{const v=old;set(v)};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)set(await f.text());e.target.value=''};
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.whyorderLang=lang}catch{}words();run()};
+const ro=new ResizeObserver(lines);ro.observe($('chart'));
+function start(d){try{lang=d?.lang||localStorage.whyorderLang||'tr'}catch{}if(!T[lang])lang='tr';$('lang').value=lang;$('text').value=d?.text??EXAMPLES.market;words();run();document.fonts?.ready.then(lines)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lang,text:$('text').value}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
