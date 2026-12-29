@@ -12,4 +12,5 @@ test('ratings, review counts, sales, ads', () => {
   assert.equal(r.reviews('(6458)'), '6458'); assert.equal(r.reviews('1,234 ratings'), '1,234'); assert.equal(r.reviews('(2,3B)'), '2,3B'); assert.equal(r.reviews('250+ ürün'), '');
   assert.equal(r.sold('Son 3 günde 1B+ ürün satıldı!'), '1B'); assert.equal(r.sold('3 günde 1,8B kişi ekledi!'), ''); assert.equal(r.sold('10K+ bought in past month'), '10K');
   assert.ok(r.isAd('Reklam') && r.isAd('Sponsored') && !r.isAd('Reklamsız'));
+  assert.ok(r.isAdPicture('https://cdn.example/stamp/084d9cce-0c55-4dfa-b34c-8217d11ece7d.png') && !r.isAdPicture('https://cdn.example/stamp/other.png'));
 });

@@ -19,6 +19,13 @@
   const sold = t => { const m = SOLD[0].exec(t); return m ? m[1] : ''; };
   const isAd = t => /^(reklam|sponsorlu(?: ürün)?|sponsored|ad|promoted|anzeige|gesponsert)$/i.test(t);
 
+  // Some shops draw the word "sponsored" as a picture with no useful alt text. The only way to
+  // know it is by its file, so this is the one site-specific list here. Check a new entry by eye first.
+  const AD_PICTURES = [
+    '084d9cce-0c55-4dfa-b34c-8217d11ece7d' // Trendyol, "Sponsorlu" (alt text: "Damga"), seen December 2026
+  ];
+  const isAdPicture = src => AD_PICTURES.some(id => String(src).includes(id));
+
   const tidy = s => String(s || '').replace(/[\u200b\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
   const words = e => { // text with a space between neighbouring elements ("Brand" + "Model")
     const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), out = [];
@@ -38,6 +45,7 @@
     for (const e of [card, ...card.querySelectorAll('*')]) {
       if (/^(SCRIPT|STYLE|NOSCRIPT|OPTION)$/.test(e.nodeName)) continue;
       const t = short(e), label = tidy(e.getAttribute('aria-label') || e.getAttribute('alt') || e.getAttribute('title'));
+      if (e.nodeName === 'IMG' && isAdPicture(e.currentSrc || e.src)) r.ad = true;
       if (isPrice(t) && !prices.some(p => p.e.contains(e))) prices.push({ e, t });
       for (const s of [t, label]) {
         if (!s || s.length > 90) continue;
@@ -115,5 +123,5 @@
     }
     return out.sort((a, b) => b.score - a.score);
   }
-  return { findLists, _test: { isPrice, rating, reviews, sold, isAd, toNumber } };
+  return { findLists, _test: { isPrice, rating, reviews, sold, isAd, isAdPicture, toNumber } };
 });

@@ -23,7 +23,7 @@ Any Chromium browser should do; it is tested in Chrome.
 
 **Privacy.** It has no access to any page until you press the button, and then only to that tab. It sends nothing anywhere: there is no server, no account and no analytics.
 
-**How it reads a page.** There are no per-site rules. It looks for repeated blocks that hold a price or a rating, and for ordinary tables, then reads the name, price, discount, rating, review count, sales and ad label. The reader was checked on one live site: a Trendyol search page (December 2026), where it read name, price, rating and review count for all 36 products. The rest of the testing is on [imitation pages](test/pages), so expect sites it misreads. "Copy table" shows exactly what it read; please attach that to an issue.
+**How it reads a page.** There are no per-site rules, with one exception: a shop that shows "sponsored" as a picture without alt text (Trendyol does) can only be recognised by that picture's file, so those are [listed by hand](extension/read.js). If the shop replaces the file, its ads go unnoticed until the list is updated. It looks for repeated blocks that hold a price or a rating, and for ordinary tables, then reads the name, price, discount, rating, review count, sales and ad label. The reader was checked on one live site: a Trendyol search page (December 2026), where it read name, price, rating and review count for all 36 products. The rest of the testing is on [imitation pages](test/pages), so expect sites it misreads. "Copy table" shows exactly what it read; please attach that to an issue.
 
 ## Other ways to use it
 

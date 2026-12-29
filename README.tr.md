@@ -21,7 +21,7 @@ Henüz Chrome Web Mağazası'nda değil.
 
 **Gizlilik.** Düğmeye basana kadar hiçbir sayfaya erişemez; basınca yalnızca o sekmeyi okur. Hiçbir yere veri göndermez.
 
-**Siteler.** Siteye özel kural yoktur; fiyat ya da puan içeren, tekrar eden kutuları ve tabloları arar. Okuma bölümü tek bir canlı sitede denendi: bir Trendyol arama sayfasında (Aralık 2026) 36 ürünün hepsinin adını, fiyatını, puanını ve yorum sayısını okudu. Diğer denemeler [benzetilmiş sayfalarda](test/pages) yapıldı; yanlış okuduğu siteler çıkacaktır. "Tabloyu kopyala" tam olarak ne okuduğunu gösterir; hata bildirirken onu ekle.
+**Siteler.** Siteye özel kural yoktur, tek istisnayla: "Sponsorlu" yazısını açıklaması olmayan bir resim olarak koyan mağazalarda (Trendyol böyle) reklam ancak o resmin dosyasından tanınır; bu dosyalar [elle listelenir](extension/read.js). Mağaza resmi değiştirirse liste güncellenene kadar reklamlar görünmez. Eklenti fiyat ya da puan içeren, tekrar eden kutuları ve tabloları arar. Okuma bölümü tek bir canlı sitede denendi: bir Trendyol arama sayfasında (Aralık 2026) 36 ürünün hepsinin adını, fiyatını, puanını ve yorum sayısını okudu. Diğer denemeler [benzetilmiş sayfalarda](test/pages) yapıldı; yanlış okuduğu siteler çıkacaktır. "Tabloyu kopyala" tam olarak ne okuduğunu gösterir; hata bildirirken onu ekle.
 
 ## Diğer kullanımlar
 
