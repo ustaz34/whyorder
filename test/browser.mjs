@@ -14,6 +14,8 @@ const context = await chromium.launchPersistentContext('', { headless: true, loc
 try {
   const cdp = await context.browser().newBrowserCDPSession();
   const { id } = await cdp.send('Extensions.loadUnpacked', { path: fileURLToPath(new URL('../extension', import.meta.url)) });
+  console.log('Chrome', context.browser().version());
+  for (let i = 0; i < 40 && !(await cdp.send('Target.getTargets')).targetInfos.some(t => t.type === 'service_worker' && t.url.includes(id)); i++) await new Promise(r => setTimeout(r, 250));
   const open = async (file, scheme = 'light') => {
     const page = await context.newPage(); await page.setViewportSize({ width: 1360, height: 860 }); await page.emulateMedia({ colorScheme: scheme }); await page.goto(at(file));
     page.press_ = async () => { // the button belongs to the tab, not to the page inside it
@@ -21,7 +23,8 @@ try {
       const { targetInfos } = await cdp.send('Target.getTargets', { filter: [{ type: 'tab' }] });
       await cdp.send('Extensions.triggerAction', { id, targetId: targetInfos.find(t => t.url === page.url()).targetId });
     };
-    await page.press_(); await page.waitForSelector('#whyorder-root', { state: 'attached', timeout: 10000 }); await page.waitForTimeout(1500);
+    // A press right after installing can be lost while the extension is still starting, so try again if nothing opens.
+    for (let i = 0; ; i++) { await page.press_(); try { await page.waitForSelector('#whyorder-root', { state: 'attached', timeout: 5000 }); break; } catch (e) { if (i === 3) throw e; console.log('no panel yet, pressing again'); } } await page.waitForTimeout(1500);
     page.read = () => page.evaluate(() => { const s = document.getElementById('whyorder-root').shadowRoot, t = q => s.querySelector(q).textContent; return { rule: t('h1'), sum: t('#sum'), marks: s.querySelectorAll('.mark').length, rows: s.querySelectorAll('li').length }; });
     return page;
   };
